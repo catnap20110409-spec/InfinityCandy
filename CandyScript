@@ -1,0 +1,42 @@
+
+
+-- Path to the folder that contains Houses
+local HOUSES_FOLDER_PATH = workspace:WaitForChild("Halloween"):WaitForChild("Houses")
+
+-- Function to handle each ProximityPrompt found
+local function handlePrompt(prompt)
+	if not prompt:IsA("ProximityPrompt") then return end
+
+	-- Make instant and infinite range
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = math.huge
+
+	-- Ultra-fast auto-use loop
+	task.spawn(function()
+		while prompt.Parent and prompt:IsDescendantOf(HOUSES_FOLDER_PATH) do
+			task.wait(0.002) -- 100x faster than before
+			pcall(function()
+				fireproximityprompt(prompt)
+			end)
+		end
+	end)
+end
+
+-- Scan all current prompts in folder
+local function scanFolder(folder)
+	for _, obj in ipairs(folder:GetDescendants()) do
+		if obj:IsA("ProximityPrompt") then
+			handlePrompt(obj)
+		end
+	end
+end
+
+-- Run for existing prompts
+scanFolder(HOUSES_FOLDER_PATH)
+
+-- Detect and handle new prompts added later
+HOUSES_FOLDER_PATH.DescendantAdded:Connect(function(desc)
+	if desc:IsA("ProximityPrompt") then
+		handlePrompt(desc)
+	end
+end)
