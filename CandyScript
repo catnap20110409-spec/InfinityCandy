@@ -14,7 +14,7 @@ local function handlePrompt(prompt)
 	-- Ultra-fast auto-use loop
 	task.spawn(function()
 		while prompt.Parent and prompt:IsDescendantOf(HOUSES_FOLDER_PATH) do
-			task.wait(0.002) -- 100x faster than before
+			task.wait(0.05) -- 100x faster than before
 			pcall(function()
 				fireproximityprompt(prompt)
 			end)
